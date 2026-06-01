@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Matrix Computation | Soichiro's Portfolio</title>
+  <link rel="icon" href="../img/peco.png">
+
+  <link rel="stylesheet" href="https://unpkg.com/ress@5.0.2/dist/ress.min.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700;900&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap">
+  <link href="Matrix.css" rel="stylesheet">
+</head>
+
+<body>
+
+  <!-- ========== Matrix A ========== -->
+  <section class="matrix-section">
+    <h2>MATRIX A</h2>
+
+    <div class="size-controls">
+      <label>
+        ROWS
+        <input type="number" id="rows-a" min="1" max="20" value="2">
+      </label>
+      <span>×</span>
+      <label>
+        COLS
+        <input type="number" id="cols-a" min="1" max="20" value="2">
+      </label>
+    </div>
+
+    <div id="matrix-a-grid" class="matrix-grid"></div>
+
+    <div class="fill-buttons">
+      <button id="btn-random-a">RANDOM</button>
+      <button id="btn-zero-a">ZERO</button>
+      <button id="btn-identity-a">IDENTITY</button>
+    </div>
+  </section>
+
+  <!-- ========== Matrix B ========== -->
+  <section class="matrix-section">
+    <h2>MATRIX B</h2>
+
+    <div class="size-controls">
+      <label>
+        ROWS
+        <input type="number" id="rows-b" min="1" max="20" value="2">
+      </label>
+      <span>×</span>
+      <label>
+        COLS
+        <input type="number" id="cols-b" min="1" max="20" value="2">
+      </label>
+    </div>
+
+    <div id="matrix-b-grid" class="matrix-grid"></div>
+
+    <div class="fill-buttons">
+      <button id="btn-random-b">RANDOM</button>
+      <button id="btn-zero-b">ZERO</button>
+      <button id="btn-identity-b">IDENTITY</button>
+    </div>
+  </section>
+
+  <!-- ========== OPERATION ========== -->
+  <section class="operation-section">
+    <h2>OPERATION</h2>
+
+    <div class="operation-buttons">
+      <button id="btn-add" class="op-button">
+        <span class="op-symbol">A + B</span>
+        <span class="op-label">Addition</span>
+      </button>
+      <button id="btn-sub" class="op-button">
+        <span class="op-symbol">A − B</span>
+        <span class="op-label">Subtraction</span>
+      </button>
+      <button id="btn-mul" class="op-button">
+        <span class="op-symbol">A × B</span>
+        <span class="op-label">Multiplication</span>
+      </button>
+      <button id="btn-scalar" class="op-button">
+        <span class="op-symbol">k · A</span>
+        <span class="op-label">Scalar Mult.</span>
+      </button>
+      <button id="btn-transpose" class="op-button">
+        <span class="op-symbol">Aᵀ</span>
+        <span class="op-label">Transpose</span>
+      </button>
+      <button id="btn-det" class="op-button">
+        <span class="op-symbol">det(A)</span>
+        <span class="op-label">Determinant</span>
+      </button>
+      <button id="btn-negate" class="op-button">
+        <span class="op-symbol">−A</span>
+        <span class="op-label">Negate</span>
+      </button>
+      <button id="btn-trace" class="op-button">
+        <span class="op-symbol">tr(A)</span>
+        <span class="op-label">Trace</span>
+      </button>
+    </div>
+
+    <div class="scalar-input">
+      <label>
+        SCALAR k
+        <input type="number" id="scalar-k" value="2">
+      </label>
+    </div>
+  </section>
+
+  <!-- ========== RESULT ========== -->
+  <section class="result-section">
+    <h2>RESULT</h2>
+    <div id="result-container"></div>
+  </section>
+
+  <!-- ========== Script ========== -->
+  <script src="Matrix.js"></script>
+
+</body>
+</html>

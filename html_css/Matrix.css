@@ -1,0 +1,475 @@
+@charset "UTF-8";
+
+/* ==========================================
+   Matrix Computation - Portfolio Style
+   purple × yellow retro theme
+   ========================================== */
+
+:root {
+  --bg: #1E006D;
+  --bg-deep: #15004f;
+  --accent: #fff200;
+  --accent-soft: rgba(255, 242, 0, 0.65);
+  --accent-line: rgba(255, 242, 0, 0.22);
+  --accent-faint: rgba(255, 242, 0, 0.08);
+  --field-bg: rgba(71, 47, 145, 0.55);
+  --field-bg-deep: rgba(40, 15, 95, 0.6);
+  --danger: #ff6b6b;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  background: var(--bg);
+  color: var(--accent);
+  font-family: "Roboto", system-ui, sans-serif;
+  min-height: 100vh;
+  padding: 2rem 1.5rem 5rem;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+/* Grid background pattern */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 242, 0, 0.4) 0 1px,
+    transparent 1px 54px
+  );
+  opacity: 0.3;
+}
+
+section {
+  position: relative;
+  z-index: 1;
+}
+
+
+/* ==========================================
+   Section common style
+   ========================================== */
+
+.matrix-section,
+.operation-section,
+.result-section {
+  background: var(--field-bg-deep);
+  border: 2px solid var(--accent-line);
+  border-radius: 16px;
+  padding: 1.5rem;
+  margin-bottom: 2rem;
+  position: relative;
+}
+
+.matrix-section::before,
+.operation-section::before,
+.result-section::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 1.5rem;
+  right: 1.5rem;
+  height: 2px;
+  background: var(--accent);
+  opacity: 0.7;
+}
+
+h2 {
+  font-family: "Press Start 2P", monospace;
+  font-size: 1rem;
+  letter-spacing: 0.2em;
+  margin: 0 0 1.5rem;
+  text-shadow: 0 0 8px rgba(255, 242, 0, 0.4);
+  color: var(--accent);
+}
+
+
+/* ==========================================
+   Matrix section
+   ========================================== */
+
+.size-controls {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.size-controls label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.65rem;
+  letter-spacing: 0.2em;
+  font-weight: 700;
+  opacity: 0.9;
+}
+
+.size-controls input[type="number"] {
+  width: 70px;
+  height: 40px;
+  background: var(--field-bg);
+  border: 1.5px solid var(--accent-line);
+  border-radius: 6px;
+  color: var(--accent);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 1rem;
+  font-weight: 700;
+  text-align: center;
+  transition: border-color 0.2s ease;
+}
+
+.size-controls input[type="number"]:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(255, 242, 0, 0.15);
+}
+
+.size-controls > span {
+  font-family: "Press Start 2P", monospace;
+  font-size: 0.9rem;
+  margin-bottom: 10px;
+  opacity: 0.6;
+}
+
+
+/* Matrix grid */
+
+.matrix-grid {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 1.5rem;
+  min-height: 100px;
+  padding: 1rem;
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 10px;
+  border: 1px dashed var(--accent-faint);
+}
+
+.cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cell input {
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  background: var(--field-bg);
+  border: 1.5px solid var(--accent-line);
+  border-radius: 6px;
+  color: var(--accent);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 1rem;
+  font-weight: 700;
+  text-align: center;
+  transition: all 0.15s ease;
+  -moz-appearance: textfield;
+}
+
+.cell input::-webkit-outer-spin-button,
+.cell input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.cell input:hover {
+  border-color: var(--accent-soft);
+}
+
+.cell input:focus {
+  outline: none;
+  border-color: var(--accent);
+  background: rgba(255, 242, 0, 0.08);
+  box-shadow: 0 0 0 3px rgba(255, 242, 0, 0.15);
+}
+
+
+/* Fill buttons (RANDOM / ZERO / IDENTITY) */
+
+.fill-buttons {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.fill-buttons button {
+  flex: 1;
+  min-width: 100px;
+  padding: 10px 16px;
+  background: transparent;
+  border: 1.5px solid var(--accent-line);
+  border-radius: 8px;
+  color: var(--accent);
+  font-family: "Roboto", sans-serif;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.fill-buttons button:hover {
+  background: var(--accent-faint);
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+
+.fill-buttons button:active {
+  transform: translateY(0);
+}
+
+
+/* ==========================================
+   Operation section
+   ========================================== */
+
+.operation-buttons {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-bottom: 1.5rem;
+}
+
+.op-button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 14px 18px;
+  background: transparent;
+  border: 1.5px solid var(--accent-line);
+  border-radius: 10px;
+  color: var(--accent);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  position: relative;
+  overflow: hidden;
+  text-align: left;
+}
+
+.op-button::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--accent);
+  transform: translateX(-101%);
+  transition: transform 0.3s ease;
+  z-index: 0;
+}
+
+.op-button:hover::before {
+  transform: translateX(0);
+}
+
+.op-button:hover {
+  color: var(--bg);
+  border-color: var(--accent);
+}
+
+.op-button > * {
+  position: relative;
+  z-index: 1;
+}
+
+.op-symbol {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.op-label {
+  font-size: 0.7rem;
+  letter-spacing: 0.15em;
+  opacity: 0.75;
+  font-weight: 700;
+}
+
+.op-button.active {
+  background: var(--accent);
+  color: var(--bg);
+  border-color: var(--accent);
+}
+
+.op-button.active::before {
+  transform: translateX(0);
+}
+
+
+/* Scalar input */
+
+.scalar-input {
+  padding: 1rem;
+  background: rgba(255, 242, 0, 0.05);
+  border: 1.5px dashed var(--accent-line);
+  border-radius: 10px;
+}
+
+.scalar-input label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 0.65rem;
+  letter-spacing: 0.2em;
+  font-weight: 700;
+  opacity: 0.9;
+}
+
+.scalar-input input {
+  height: 44px;
+  background: var(--field-bg);
+  border: 1.5px solid var(--accent-line);
+  border-radius: 6px;
+  color: var(--accent);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 1.1rem;
+  font-weight: 700;
+  text-align: center;
+  padding: 0 12px;
+}
+
+.scalar-input input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(255, 242, 0, 0.15);
+}
+
+
+/* ==========================================
+   Result section
+   ========================================== */
+
+.result-section {
+  border: 2px solid var(--accent);
+  box-shadow: 0 0 40px rgba(255, 242, 0, 0.1);
+}
+
+#result-container {
+  min-height: 150px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  gap: 1.5rem;
+}
+
+#result-container:empty::before {
+  content: "Press an operation to compute";
+  font-size: 0.9rem;
+  letter-spacing: 0.15em;
+  opacity: 0.4;
+}
+
+.result-label {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 1rem;
+  letter-spacing: 0.08em;
+  color: var(--accent-soft);
+  align-self: flex-start;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--accent-line);
+  width: 100%;
+}
+
+.matrix-display {
+  display: inline-grid;
+  gap: 12px 28px;
+  padding: 16px 24px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: #fff;
+  text-shadow: 0 0 8px rgba(255, 255, 255, 0.3);
+  position: relative;
+}
+
+/* Bracket effect */
+.matrix-display::before,
+.matrix-display::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 14px;
+  border: 3px solid var(--accent);
+}
+
+.matrix-display::before {
+  left: 0;
+  border-right: none;
+  border-top-left-radius: 4px;
+  border-bottom-left-radius: 4px;
+}
+
+.matrix-display::after {
+  right: 0;
+  border-left: none;
+  border-top-right-radius: 4px;
+  border-bottom-right-radius: 4px;
+}
+
+.matrix-cell {
+  text-align: center;
+  min-width: 30px;
+}
+
+
+/* Error message */
+
+.result-error {
+  padding: 14px 20px;
+  background: rgba(255, 107, 107, 0.1);
+  border: 1.5px solid var(--danger);
+  border-radius: 8px;
+  color: var(--danger);
+  font-family: "Roboto", sans-serif;
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-align: center;
+}
+
+
+/* ==========================================
+   Responsive
+   ========================================== */
+
+@media (max-width: 700px) {
+  body {
+    padding: 1rem 0.8rem 3rem;
+  }
+
+  .matrix-section,
+  .operation-section,
+  .result-section {
+    padding: 1.2rem;
+  }
+
+  .operation-buttons {
+    grid-template-columns: 1fr;
+  }
+
+  .cell input {
+    height: 40px;
+    font-size: 0.9rem;
+  }
+
+  .matrix-display {
+    font-size: 1.1rem;
+    gap: 10px 20px;
+  }
+
+  .fill-buttons button {
+    min-width: 80px;
+    font-size: 0.7rem;
+  }
+}
