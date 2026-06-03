@@ -473,3 +473,38 @@ h2 {
     font-size: 0.7rem;
   }
 }
+
+
+.dimmed {
+  opacity: 0.3;
+  filter: grayscale(80%);
+  pointer-events: none;
+  transition: opacity 0.3s, filter 0.3s;
+}
+
+
+.copy-buttons {
+  display: flex;
+  gap: 8px;
+  margin-top: 1rem;
+  justify-content: center;
+}
+
+.copy-buttons button {
+  padding: 8px 20px;
+  background: transparent;
+  border: 1.5px solid var(--accent-line);
+  border-radius: 8px;
+  color: var(--accent);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.copy-buttons button:hover {
+  background: var(--accent-faint);
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}

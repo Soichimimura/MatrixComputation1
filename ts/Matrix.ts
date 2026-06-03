@@ -115,9 +115,27 @@ class Matrix implements IMatrix{
     return result;
   }
 
+  determinant(): number {
+    if (this.rows !== this.cols) {
+      throw new Error('det は正方行列でのみ計算できます');
+    }
+    return Matrix.calcDet(this.data);
+  }
 
+  private static calcDet(m: number[][]): number {
+    const n = m.length;
+    if (n === 1) return m[0][0];
+    if (n === 2) return m[0][0] * m[1][1] - m[0][1] * m[1][0];
 
+    let det = 0;
+    for (let j = 0; j < n; j++) {
+      const minor = m.slice(1).map(row => row.filter((_, c) => c !== j));
+      det += (j % 2 === 0 ? 1 : -1) * m[0][j] * Matrix.calcDet(minor);
+    }
+    return det;
+  }
 } 
+
 
 
 class MatrixUI{
@@ -136,9 +154,9 @@ class MatrixUI{
 
       setMatrix():void{
  
-       const rowsA = document.getElementById('rows-a') as HTMLInputElement;
+       const rowsA = document.getElementById(this.rowsInputID) as HTMLInputElement;
        this.matrix.rows = parseInt(rowsA.value, 10);
-       const colsA = document.getElementById('cols-a') as HTMLInputElement;
+       const colsA = document.getElementById(this.colsInputID) as HTMLInputElement;
        this.matrix.cols = parseInt(colsA.value, 10);
        }
 
@@ -160,6 +178,7 @@ class MatrixUI{
             input.placeholder = '0';
             input.dataset.row = String(i);
             input.dataset.col = String(j);
+            input.value = String(this.matrix.data[i][j]); 
       
 
 
@@ -174,7 +193,30 @@ class MatrixUI{
        }
      }
 
-  
+
+    selectRowAndCol():void{
+
+      const rowSelect = document.getElementById(this.rowsInputID)as HTMLSelectElement;
+      const colSelect = document.getElementById(this.colsInputID)as HTMLSelectElement;
+
+    
+       for (let i = 1; i <= 20; i++) {
+
+        const rowOption = document.createElement("option");
+        rowOption.value = String(i);
+        rowOption.textContent = String(i);
+        if(i === 2 )rowOption.selected = true;
+        rowSelect.appendChild(rowOption);
+        
+        const colOption = document.createElement("option");
+        colOption.value = String(i);
+        colOption.textContent = String(i);
+        if(i === 2)colOption.selected = true;
+        colSelect.appendChild(colOption);
+
+    }
+    }
+
    selectMatrix():void{
         
      const rowsA = document.getElementById(this.rowsInputID) as HTMLInputElement;
@@ -198,8 +240,8 @@ class MatrixUI{
         const grid = document.getElementById(this.gridID)!;
         const inputs = grid.querySelectorAll<HTMLInputElement>('input');
         inputs.forEach(input => {
-            const r = parseInt(input.dataset.rows!,10);
-            const c = parseInt(input.dataset.cols!,10);
+            const r = parseInt(input.dataset.row!,10);
+            const c = parseInt(input.dataset.col!,10);
 
             input.value=String(this.matrix.data[r][c]);
 
@@ -209,18 +251,19 @@ class MatrixUI{
 
      bindButtons(suffix: string):void{
   
-        document.getElementById('btn-random-${suffix}')!.addEventListener('click',()=>{
+        document.getElementById(`btn-random-${suffix}`)!.addEventListener('click',()=>{
             this.matrix.fillRandomMatrix(); 
             this.updateInputs();
         });
 
-        document.getElementById('btn-zero-${suffix}')!.addEventListener('click',()=>{
+        document.getElementById(`btn-zero-${suffix}`)!.addEventListener('click',()=>{
             
             this.matrix.fillZeroMatrix();
+
             this.updateInputs();
         });
 
-        document.getElementById('btn-identity-${suffix}')!.addEventListener('click',()=>{
+        document.getElementById(`btn-identity-${suffix}`)!.addEventListener('click',()=>{
             
            try{
             this.matrix.fillIdentityMatrix();
@@ -259,7 +302,7 @@ class ResultDisplay{
      this.container.innerHTML = '';
      const label = document.createElement('div');
      label.className = 'result-label';
-     label.textContent = ' ${operationlabel}= ${value}';
+     label.textContent = `${operationLabel} = ${value}`;
      this.container.appendChild(label);
 
   }
@@ -291,7 +334,26 @@ class ResultDisplay{
     }
     return wrapper;
    }
+ 
+   addCopyButtons(result: Matrix,onCopyA: (m:Matrix) => void,onCopyB:  (m:Matrix) => void): void{
+
+    const btnRow = document.createElement('div');
+    btnRow.className = 'copy-buttons';
+
+    const btnA = document.createElement('button');
+    btnA.textContent = '→ A';
+    btnA.addEventListener('click',()=>onCopyA(result));
+
+    const btnB = document.createElement('button');
+    btnB.textContent = '→ B';
+    btnB.addEventListener('click',()=>onCopyB(result));
+
+    btnRow.appendChild(btnA);
+    btnRow.appendChild(btnB);
+    this.container.appendChild(btnRow);
+   }
   }
+
 
 
 class Calculator{
@@ -299,23 +361,142 @@ class Calculator{
     matrixA: Matrix;
     matrixB: Matrix;
     display: ResultDisplay;
+    scalarInputID :string;
+    uiA: MatrixUI;
+    uiB: MatrixUI;
 
-    constructor(matrixA: Matrix, matrixB: Matrix, display: ResultDisplay) {
+    constructor(matrixA: Matrix, matrixB: Matrix, display: ResultDisplay,scalarInputID :string, uiA: MatrixUI,uiB: MatrixUI) {
       this.matrixA = matrixA;
       this.matrixB = matrixB;
       this.display = display;
+      this.scalarInputID = scalarInputID;
+      this.uiA = uiA;
+      this.uiB = uiB;
+
     }
 
+     private copyResultMatrix(target:Matrix,ui :MatrixUI,source:Matrix){
+        
+        target.data     = source.data ;
+        target.rows    = source.rows ;
+        target.cols     = source.cols ;
 
+        const rowSelect = document.getElementById(ui.rowsInputID) as HTMLSelectElement;
+        const colSelect = document.getElementById(ui.colsInputID) as HTMLSelectElement;
+        rowSelect.value = String(target.rows);
+        colSelect.value = String(target.cols);
+    
+        ui.buildGrid();
+
+      }
+
+    bindOperation(): void{
+
+      this.bind('btn-add','A + B',()=>this.matrixA.add(this.matrixB));
+      this.bind('btn-sub','A - B',()=>this.matrixA.subtract(this.matrixB));
+      this.bind('btn-mul','A × B',()=>this.matrixA. multiply(this.matrixB));
+      this.bind('btn-transpose','Aᵀ',()=>this.matrixA.transpose());    
+     
+      document.getElementById('btn-add')!      .addEventListener('click', () => this.setDim('section-b', false));
+      document.getElementById('btn-sub')!      .addEventListener('click', () => this.setDim('section-b', false));
+      document.getElementById('btn-mul')!      .addEventListener('click', () => this.setDim('section-b', false));
+      document.getElementById('btn-transpose')!.addEventListener('click', () => this.setDim('section-b', true));
+      document.getElementById('btn-scalar')!   .addEventListener('click', () => this.setDim('section-b', true));
+      document.getElementById('btn-det')!      .addEventListener('click', () => this.setDim('section-b', true));
+
+
+
+      document.getElementById('btn-scalar')!.addEventListener('click', () => {
+        const kInput = document.getElementById(this.scalarInputID) as HTMLInputElement;
+        const k = parseInt(kInput.value, 10) || 0;
+         try {
+           const result = this.matrixA.scalarMult(k);
+           this.display.show(result, `${k} · A`);
+           this.display.addCopyButtons( result,
+             this.copyResultMatrix.bind(this, this.matrixA, this.uiA),
+             this.copyResultMatrix.bind(this, this.matrixB, this.uiB)
+        );
+         } catch (e) {
+         this.display.showError((e as Error).message);
+        }
+       });
+
+      document.getElementById('btn-det')!.addEventListener('click', () => {
+        try {
+          const result = this.matrixA.determinant();
+          this.display.showScalar(result, 'det(A)');
+        } catch (e) {
+            this.display.showError((e as Error).message);
+        }
+       });
+
+    }
+
+     selectScalar():void{
   
+      const scalarSelect = document.getElementById(this.scalarInputID)as HTMLSelectElement;
+      
+        for (let i = 1; i <= 20; i++) {
 
+          const option = document.createElement("option");
+          option.value = String(i);
+          option.textContent = String(i);
+          if(i === 2) option.selected = true;
+          scalarSelect.appendChild(option);
+    }
+  }
+
+
+
+  private bind(buttonID:string,label: string,operation: () => Matrix):void{
  
+    document.getElementById(buttonID)!.addEventListener('click',()=>{
+         
+     try{
+       const result = operation();
+       this.display.show(result, label);
+       this.display.addCopyButtons(result,
+          this.copyResultMatrix.bind(this, this.matrixA, this.uiA),
+          this.copyResultMatrix.bind(this, this.matrixB, this.uiB)
+        );
+       }catch(e) {
+          this.display.showError((e as Error).message);
+       } 
+      });
+     } 
 
+   private setDim(sectionId: string,dimmed: boolean,): void{
 
+    const section = document.getElementById(sectionId)!;
+    if(dimmed){
+      section.classList.add('dimmed');
+    }
+    else{
+      section.classList.remove('dimmed');
+    }
 
-
-
-
-
-
+   }
 }
+
+
+
+const matrixA = new Matrix(2, 2);
+const matrixB = new Matrix(2, 2);
+
+const uiA = new MatrixUI(matrixA, 'matrix-a-grid', 'rows-a', 'cols-a');
+const uiB = new MatrixUI(matrixB, 'matrix-b-grid', 'rows-b', 'cols-b');
+
+uiA.buildGrid();
+uiA.selectMatrix();
+uiA.selectRowAndCol();
+uiA.bindButtons('a');
+
+uiB.buildGrid();
+uiB.selectMatrix();
+uiB.selectRowAndCol();
+uiB.bindButtons('b');
+
+const display = new ResultDisplay('result-container');
+const calculator = new Calculator(matrixA, matrixB, display, 'scalar-k',uiA,uiB);
+calculator.bindOperation();
+calculator.selectScalar();
