@@ -14,8 +14,16 @@
 </head>
 
 <body>
+  
+  <section class="title-section">
+    <p class="eyebrow">— PROJECT 02 —</p>
+    <h1 class="page-title">MATRIX</h1>
+    <p class="origin">
+      Originally written in <span class="lang-tag">C++</span>
+      · Ported to <span class="lang-tag">JavaScript</span>
+    </p>
+  </section>
 
-  <!-- ========== Matrix A ========== -->
   <section class="matrix-section">
     <h2>MATRIX A</h2>
 
@@ -40,7 +48,6 @@
     </div>
   </section>
 
-  <!-- ========== Matrix B ========== -->
   <section class="matrix-section" id = "section-b">
     <h2>MATRIX B</h2>
 
@@ -65,7 +72,6 @@
     </div>
   </section>
 
-  <!-- ========== OPERATION ========== -->
   <section class="operation-section">
     <h2>OPERATION</h2>
 
@@ -90,27 +96,29 @@
         <span class="op-symbol">Aᵀ</span>
         <span class="op-label">Transpose</span>
       </button>
+      <button id="btn-inv" class="op-button">
+        <span class="op-symbol">A⁻¹</span>
+        <span class="op-label">Inverse</span>
+      </button>
       <button id="btn-det" class="op-button">
         <span class="op-symbol">det(A)</span>
         <span class="op-label">Determinant</span>
       </button>
     </div>
 
-    <div class="scalar-input">
-      <label>
-        SCALAR k
-        <select id = 'scalar-k'></select>
-      </label>
-    </div>
-  </section>
+  <div class="scalar-input">
+    <label>
+      SCALAR k
+      <input type="number" id="scalar-k" value="2" step="1">
+    </label>
+  </div>
+ </section>
 
-  <!-- ========== RESULT ========== -->
   <section class="result-section">
     <h2>RESULT</h2>
     <div id="result-container"></div>
   </section>
 
-  <!-- ========== Script ========== -->
   <script src="../ts/Matrix.js"></script>
 
 </body>

@@ -1,10 +1,4 @@
-interface IMatrix{
- rows: number;
- cols: number;
- setValue(r: number, c: number, v: number): void;
-}
-
-class Matrix implements IMatrix{
+class Matrix{
   rows: number;
   cols: number;
   data: number[][];
@@ -19,6 +13,17 @@ class Matrix implements IMatrix{
   setValue(r: number, c: number, v: number): void{
       this.data[r][c] = v;
    }
+
+  resize(newRows: number, newCols: number): void {
+   const newData = Array.from({length: newRows}, (_, i) =>
+    Array.from({length: newCols}, (_, j) =>
+      (i < this.rows && j < this.cols) ? this.data[i][j] : 0
+    )
+  );
+   this.rows = newRows;
+   this.cols = newCols;
+   this.data = newData;
+    }
 
 
   fillRandomMatrix():void{
@@ -115,11 +120,52 @@ class Matrix implements IMatrix{
     return result;
   }
 
+
+
+  inverse(): Matrix {
+  if (this.rows !== this.cols) {
+    throw new Error('逆行列は正方行列でのみ計算できます');
+  }
+  if (this.rows > 8) {
+    throw new Error('余因子法での逆行列は 8×8 以下でのみ計算できます');
+  }
+
+  const det = Matrix.calcDet(this.data);
+
+  // 浮動小数点誤差を考慮して 0 判定
+  if (Math.abs(det) < 1e-10) {
+    throw new Error('det(A) = 0 のため逆行列は存在しません (特異行列)');
+  }
+
+  const n = this.rows;
+  const result = new Matrix(n, n);
+
+  for (let i = 0; i < n; i++) {
+    for (let j = 0; j < n; j++) {
+      // (i, j) の小行列: 行 i と列 j を除外
+      const minor = this.data
+        .filter((_, r) => r !== i)
+        .map(row => row.filter((_, c) => c !== j));
+
+      // 余因子 = (-1)^(i+j) × det(minor)
+      const cofactor = ((i + j) % 2 === 0 ? 1 : -1) * Matrix.calcDet(minor);
+
+      // ★ ここがミソ: 転置するので (j, i) に書き込む
+      result.data[j][i] = cofactor / det;
+    }
+  }
+  return result;
+
+}
+
   determinant(): number {
     if (this.rows !== this.cols) {
       throw new Error('det は正方行列でのみ計算できます');
     }
-    return Matrix.calcDet(this.data);
+    if (this.rows > 8) {
+      throw new Error('det は 8×8 以下でのみ計算できます（計算量爆発のため）');
+    }
+   return Matrix.calcDet(this.data);
   }
 
   private static calcDet(m: number[][]): number {
@@ -154,10 +200,12 @@ class MatrixUI{
 
       setMatrix():void{
  
-       const rowsA = document.getElementById(this.rowsInputID) as HTMLInputElement;
-       this.matrix.rows = parseInt(rowsA.value, 10);
-       const colsA = document.getElementById(this.colsInputID) as HTMLInputElement;
-       this.matrix.cols = parseInt(colsA.value, 10);
+         const rowsA = document.getElementById(this.rowsInputID) as HTMLInputElement;
+         const colsA = document.getElementById(this.colsInputID) as HTMLInputElement;
+         const newRows = parseInt(rowsA.value, 10);
+         const newCols = parseInt(colsA.value, 10);
+         this.matrix.resize(newRows, newCols);
+       
        }
 
       buildGrid():void{
@@ -183,7 +231,7 @@ class MatrixUI{
 
 
             input.addEventListener('input',()=>{
-                const v = parseInt(input.value,10) ||0;
+                const v = parseFloat(input.value) ||0;
                 this.matrix.setValue(i,j,v);
             });
 
@@ -286,6 +334,13 @@ class ResultDisplay{
     this.container = document.getElementById(containerId)!;
  }
 
+ private formatNumber(v: number): string {
+    if (Math.abs(v - Math.round(v)) < 1e-9) {
+      return String(Math.round(v));
+    }
+    return v.toFixed(4);
+  }
+
  show(result: Matrix,operationLabel: string):void{
  
     this.container.innerHTML = '';
@@ -302,7 +357,7 @@ class ResultDisplay{
      this.container.innerHTML = '';
      const label = document.createElement('div');
      label.className = 'result-label';
-     label.textContent = `${operationLabel} = ${value}`;
+     label.textContent = `${operationLabel} = ${this.formatNumber(value)}`; 
      this.container.appendChild(label);
 
   }
@@ -328,7 +383,7 @@ class ResultDisplay{
       for (let j = 0; j < matrix.cols; j++) {
         const cell = document.createElement('div');
         cell.className = 'matrix-cell';
-        cell.textContent = String(matrix.data[i][j]);
+        cell.textContent = this.formatNumber(matrix.data[i][j]);
         wrapper.appendChild(cell);
       }
     }
@@ -377,7 +432,7 @@ class Calculator{
 
      private copyResultMatrix(target:Matrix,ui :MatrixUI,source:Matrix){
         
-        target.data     = source.data ;
+        target.data = source.data.map(row => [...row]);
         target.rows    = source.rows ;
         target.cols     = source.cols ;
 
@@ -395,20 +450,12 @@ class Calculator{
       this.bind('btn-add','A + B',()=>this.matrixA.add(this.matrixB));
       this.bind('btn-sub','A - B',()=>this.matrixA.subtract(this.matrixB));
       this.bind('btn-mul','A × B',()=>this.matrixA. multiply(this.matrixB));
-      this.bind('btn-transpose','Aᵀ',()=>this.matrixA.transpose());    
-     
-      document.getElementById('btn-add')!      .addEventListener('click', () => this.setDim('section-b', false));
-      document.getElementById('btn-sub')!      .addEventListener('click', () => this.setDim('section-b', false));
-      document.getElementById('btn-mul')!      .addEventListener('click', () => this.setDim('section-b', false));
-      document.getElementById('btn-transpose')!.addEventListener('click', () => this.setDim('section-b', true));
-      document.getElementById('btn-scalar')!   .addEventListener('click', () => this.setDim('section-b', true));
-      document.getElementById('btn-det')!      .addEventListener('click', () => this.setDim('section-b', true));
-
-
-
+      this.bind('btn-transpose','Aᵀ',()=>this.matrixA.transpose());
+      this.bind('btn-inv', 'A⁻¹', () => this.matrixA.inverse());    
+    
       document.getElementById('btn-scalar')!.addEventListener('click', () => {
         const kInput = document.getElementById(this.scalarInputID) as HTMLInputElement;
-        const k = parseInt(kInput.value, 10) || 0;
+        const k = parseFloat(kInput.value) || 0;
          try {
            const result = this.matrixA.scalarMult(k);
            this.display.show(result, `${k} · A`);
@@ -432,21 +479,6 @@ class Calculator{
 
     }
 
-     selectScalar():void{
-  
-      const scalarSelect = document.getElementById(this.scalarInputID)as HTMLSelectElement;
-      
-        for (let i = 1; i <= 20; i++) {
-
-          const option = document.createElement("option");
-          option.value = String(i);
-          option.textContent = String(i);
-          if(i === 2) option.selected = true;
-          scalarSelect.appendChild(option);
-    }
-  }
-
-
 
   private bind(buttonID:string,label: string,operation: () => Matrix):void{
  
@@ -456,26 +488,14 @@ class Calculator{
        const result = operation();
        this.display.show(result, label);
        this.display.addCopyButtons(result,
-          this.copyResultMatrix.bind(this, this.matrixA, this.uiA),
-          this.copyResultMatrix.bind(this, this.matrixB, this.uiB)
+       (m: Matrix) => this.copyResultMatrix(this.matrixA, this.uiA, m),
+       (m: Matrix) => this.copyResultMatrix(this.matrixB, this.uiB, m)
         );
        }catch(e) {
           this.display.showError((e as Error).message);
        } 
       });
      } 
-
-   private setDim(sectionId: string,dimmed: boolean,): void{
-
-    const section = document.getElementById(sectionId)!;
-    if(dimmed){
-      section.classList.add('dimmed');
-    }
-    else{
-      section.classList.remove('dimmed');
-    }
-
-   }
 }
 
 
@@ -499,4 +519,3 @@ uiB.bindButtons('b');
 const display = new ResultDisplay('result-container');
 const calculator = new Calculator(matrixA, matrixB, display, 'scalar-k',uiA,uiB);
 calculator.bindOperation();
-calculator.selectScalar();
